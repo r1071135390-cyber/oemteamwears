@@ -13,8 +13,6 @@ import {
 } from "@/lib/data";
 import { legacyCategorySlugs } from "@/lib/taxonomy";
 import { SITE } from "@/lib/site";
-import { paginatedStaticParams as listingPages } from "@/app/[slug]/listing";
-import { paginatedStaticParams as comboPages } from "@/app/[slug]/[type]/listing";
 
 export const dynamic = "force-static";
 
@@ -60,35 +58,6 @@ function latestOf(ids: string[]): string {
   return latest;
 }
 
-/**
- * Pages 2..N of a listing, exactly the ones prerendered at `<path>/page/<n>`
- * (see the `paginatedStaticParams` functions behind `pagesOf`). They share the
- * last-modified date of their first page and sit one priority step below it.
- */
-function pagesOf(paths: { slug: string; type?: string; page: string }[]) {
-  const byPath = new Map<string, string[]>();
-  for (const { slug, type, page } of paths) {
-    const path = type ? `/${slug}/${type}` : `/${slug}`;
-    byPath.set(path, [...(byPath.get(path) ?? []), page]);
-  }
-  return (path: string) => byPath.get(path) ?? [];
-}
-
-const listingPageNumbers = pagesOf(listingPages());
-const comboPageNumbers = pagesOf(comboPages());
-
-function pageEntries(
-  base: string,
-  path: string,
-  pages: string[],
-  lastModified: string | undefined,
-  priority: number,
-): string[] {
-  return pages.map((page) =>
-    urlEntry(`${base}${path}/page/${page}`, "weekly", priority, lastModified),
-  );
-}
-
 export function GET(): Response {
   const base = SITE.url;
 
@@ -120,10 +89,8 @@ export function GET(): Response {
       const sportIds = products
         .filter((p) => p.migrationStatus === "Confirmed" && p.sportSlug === sport.slug)
         .map((p) => p.id);
-      const lastModified = latestOf(sportIds);
-      entries.push(urlEntry(`${base}/${sport.slug}`, "weekly", 0.8, lastModified));
       entries.push(
-        ...pageEntries(base, `/${sport.slug}`, listingPageNumbers(`/${sport.slug}`), lastModified, 0.7),
+        urlEntry(`${base}/${sport.slug}`, "weekly", 0.8, latestOf(sportIds)),
       );
     }
   }
@@ -131,9 +98,6 @@ export function GET(): Response {
   for (const type of getTypeNav()) {
     if (type.count > 0) {
       entries.push(urlEntry(`${base}/${type.slug}`, "weekly", 0.8));
-      entries.push(
-        ...pageEntries(base, `/${type.slug}`, listingPageNumbers(`/${type.slug}`), undefined, 0.7),
-      );
     }
   }
 
@@ -141,10 +105,14 @@ export function GET(): Response {
   for (const combo of comboContent) {
     const ids = getProductsByCombo(combo.sportSlug, combo.typeSlug).map((p) => p.id);
     if (ids.length > 0) {
-      const path = `/${combo.sportSlug}/${combo.typeSlug}`;
-      const lastModified = latestOf(ids);
-      entries.push(urlEntry(`${base}${path}`, "weekly", 0.8, lastModified));
-      entries.push(...pageEntries(base, path, comboPageNumbers(path), lastModified, 0.7));
+      entries.push(
+        urlEntry(
+          `${base}/${combo.sportSlug}/${combo.typeSlug}`,
+          "weekly",
+          0.8,
+          latestOf(ids),
+        ),
+      );
     }
   }
 
@@ -152,9 +120,6 @@ export function GET(): Response {
   for (const slug of legacyCategorySlugs) {
     if (getCategoryCount(slug) > 0) {
       entries.push(urlEntry(`${base}/${slug}`, "weekly", 0.6, fallbackModified));
-      entries.push(
-        ...pageEntries(base, `/${slug}`, listingPageNumbers(`/${slug}`), fallbackModified, 0.5),
-      );
     }
   }
 

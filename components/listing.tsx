@@ -11,16 +11,10 @@ import type { Product } from "@/lib/types";
  * grid, the ordering steps, FAQ blocks and BreadcrumbList JSON-LD.
  */
 
-/** Canonical path of listing page `n`: page 1 is the listing itself. */
-export function pageHref(basePath: string, page: number) {
-  return page === 1 ? basePath : `${basePath}/page/${page}`;
-}
-
 /**
- * Resolve the `page` segment of a listing URL (`/<listing>/page/N`; page 1 has
- * none). Returns the page number when the URL is the canonical form for that
- * page, else the URL to redirect to ("1" → base path, out of range → last
- * page, garbage → base path).
+ * Resolve `?page=` for a listing. Returns the page number when the URL is the
+ * canonical form for that page, else the URL to 301 to (missing / "1" → base
+ * path, out of range → last page, garbage → base path).
  */
 export function resolvePage(
   basePath: string,
@@ -34,7 +28,10 @@ export function resolvePage(
   const page = Number(pageParam);
   if (page === 1) return { page: 1, redirectTo: basePath };
   if (page > totalPages) {
-    return { page: totalPages, redirectTo: pageHref(basePath, totalPages) };
+    return {
+      page: totalPages,
+      redirectTo: totalPages > 1 ? `${basePath}?page=${totalPages}` : basePath,
+    };
   }
   return { page, redirectTo: null };
 }
@@ -229,7 +226,7 @@ export function GridSection({
             <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-clay pt-6">
               {page > 1 ? (
                 <Link
-                  href={pageHref(basePath, page - 1)}
+                  href={`${basePath}?page=${page - 1}`}
                   className="btn-dark px-5 py-2.5 text-xs"
                 >
                   ← Previous
@@ -258,7 +255,7 @@ export function GridSection({
                   ) : (
                     <Link
                       key={item}
-                      href={pageHref(basePath, item)}
+                      href={item === 1 ? basePath : `${basePath}?page=${item}`}
                       aria-current={item === page ? "page" : undefined}
                       className={`flex h-9 min-w-9 items-center justify-center rounded-full border px-2 text-xs font-semibold transition ${
                         item === page
@@ -273,7 +270,7 @@ export function GridSection({
               </nav>
               {page < totalPages ? (
                 <Link
-                  href={pageHref(basePath, page + 1)}
+                  href={`${basePath}?page=${page + 1}`}
                   className="btn-dark px-5 py-2.5 text-xs"
                 >
                   Next →

@@ -16,8 +16,7 @@ const retiredProductSlugs = {
   ],
   sportswear: ["274", "275", "276", "277", "278", "279", "280"],
 };
-// `permanent: true` gives a 308 in Next 15; `statusCode: 301` is a real 301.
-const racketRedirectSlugs = ["badminton", "table-tennis"];
+// `permanent: true` gives a 308 in Next 15; search engines are told 301.
 const retiredProductRedirects = Object.entries(retiredProductSlugs).flatMap(
   ([category, ids]) =>
     ids.map((id) => ({
@@ -37,13 +36,6 @@ const nextConfig = {
       { source: "/news", destination: "/resources", permanent: true },
       { source: "/blog/:slug", destination: "/resources", permanent: true },
       ...retiredProductRedirects,
-      // Thin legacy listings consolidated into /racket-sports. Redirected here
-      // so their page is never prerendered as a static file.
-      ...[...racketRedirectSlugs].map((slug) => ({
-        source: `/${slug}`,
-        destination: "/racket-sports",
-        statusCode: 301,
-      })),
     ];
   },
 };
