@@ -84,6 +84,9 @@ function findFile(route, ext) {
     if (!dynamic) return null;
     dir = path.join(dir, dynamic);
   }
+  // Last segment rendered inside a dynamic folder: `[slug]/page/[page]/<n>.html`.
+  const last = path.join(dir, segments.at(-1) + ext);
+  if (existsSync(last)) return last;
   const index = path.join(dir, `index${ext}`);
   return existsSync(index) ? index : null;
 }
