@@ -51,8 +51,17 @@ const UNUSED_IMAGES = [
   1427, 1756, 1827, 1859, 1930, 1931, 1932, 1933, 1935, 1936, 1964,
 ];
 
-// Not user-facing pages (route handlers / metadata files), served by the Worker.
-const SKIP = new Set(["/_not-found", "/icon.png", "/robots.txt", "/sitemap.xml"]);
+// Not user-facing pages (route handlers), served by the Worker.
+const SKIP = new Set(["/_not-found", "/icon.png"]);
+
+/**
+ * Prerendered files that are not HTML pages. Next writes them as
+ * `<route>.body`; they keep their real name in `.open-next/assets`.
+ */
+const FILES = new Map([
+  ["/robots.txt", ".body"],
+  ["/sitemap.xml", ".body"],
+]);
 
 function countFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).reduce(
@@ -116,10 +125,13 @@ function findReferencedImages(numbers, dirs) {
 }
 
 const targetOf = (route) =>
-  path.join(assets, route === "/" ? "index.html" : `${route}.html`);
+  path.join(
+    assets,
+    FILES.has(route) ? route : route === "/" ? "index.html" : `${route}.html`,
+  );
 
 function copyPage(route) {
-  const html = findFile(route, ".html");
+  const html = findFile(route, FILES.get(route) ?? ".html");
   if (!html) return false;
   const target = targetOf(route);
   mkdirSync(path.dirname(target), { recursive: true });
