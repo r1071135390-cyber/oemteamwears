@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "oem-teamwear",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-03-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    { "pattern": "oemteamwears.com", "custom_domain": true },
+    { "pattern": "www.oemteamwears.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash"
+  },
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://www.oemteamwears.com",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://akcjwfoarbxjmcoyqiya.supabase.co",
+    "NOTIFY_EMAIL": "ramon@oemteamwears.com",
+    "NOTIFY_FROM_EMAIL": "OEMTeamwears Inquiries <inquiries@oemteamwears.com>"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

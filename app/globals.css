@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-bone text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-volt text-ink;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.22em] text-muted;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-volt px-6 py-3 text-sm font-semibold text-ink transition hover:bg-white;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white transition hover:border-volt hover:text-volt;
+  }
+
+  .btn-dark {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition hover:bg-volt hover:text-ink;
+  }
+
+  .card {
+    @apply rounded-2xl border border-clay bg-white;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-clay bg-white px-4 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink/30 focus:border-ink;
+  }
+
+  .label {
+    @apply block text-xs font-semibold uppercase tracking-[0.14em] text-muted;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+}
