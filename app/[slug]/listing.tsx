@@ -181,6 +181,7 @@ export function listingMetadata(slug: string, pageParam?: string): Metadata {
   // Paginated pages self-canonical and carry the page number in the title.
   let canonical = `/${slug}`;
   let pageSuffix = "";
+  let pageNote = "";
   const kind = listingKind(slug);
   if (kind) {
     const totalPages = paginate(
@@ -192,6 +193,8 @@ export function listingMetadata(slug: string, pageParam?: string): Metadata {
     if (!redirectTo && page > 1) {
       canonical = pageHref(`/${slug}`, page);
       pageSuffix = ` – Page ${page}`;
+      // Pages 2..N get their own description so they do not duplicate page 1.
+      pageNote = ` Page ${page} of ${totalPages}.`;
     }
   }
 
@@ -200,7 +203,7 @@ export function listingMetadata(slug: string, pageParam?: string): Metadata {
     const empty = getProductsByTaxonomyType(slug).length === 0;
     return {
       title: `${typePage.title}${pageSuffix}`,
-      description: typePage.description,
+      description: `${typePage.description}${pageNote}`,
       alternates: { canonical },
       ...(empty ? { robots: { index: false, follow: true } } : {}),
     };
@@ -211,7 +214,7 @@ export function listingMetadata(slug: string, pageParam?: string): Metadata {
     const empty = getProductsByCategory(slug).length === 0;
     return {
       title: `${legacyContent[slug]?.title ?? getCategory(slug)!.name}${pageSuffix}`,
-      description: getCategory(slug)!.description,
+      description: `${getCategory(slug)!.description}${pageNote}`,
       alternates: { canonical },
       ...(empty ? { robots: { index: false, follow: true } } : {}),
     };
@@ -220,7 +223,7 @@ export function listingMetadata(slug: string, pageParam?: string): Metadata {
   if (sportPages.some((sport) => sport.slug === slug) && sportSeo[slug]) {
     return {
       title: `${sportSeo[slug].title}${pageSuffix}`,
-      description: sportSeo[slug].description,
+      description: `${sportSeo[slug].description}${pageNote}`,
       alternates: { canonical },
     };
   }
@@ -230,7 +233,7 @@ export function listingMetadata(slug: string, pageParam?: string): Metadata {
 
   return {
     title: `${category.name} teamwear${pageSuffix}`,
-    description: category.description,
+    description: `${category.description}${pageNote}`,
     alternates: { canonical },
   };
 }

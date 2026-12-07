@@ -72,11 +72,15 @@ export function comboMetadata(
     canonical = pageHref(basePath, page);
     pageSuffix = ` – Page ${page}`;
   }
+  // Pages 2..N get their own description so they do not duplicate page 1.
+  const pageNote = pageSuffix
+    ? ` Page ${page} of ${totalPagesOf(sport, type)}.`
+    : "";
 
   const empty = getProductsByCombo(sport, type).length === 0;
   return {
     title: `${combo.title}${pageSuffix}`,
-    description: combo.description,
+    description: `${combo.description}${pageNote}`,
     alternates: { canonical },
     ...(empty ? { robots: { index: false, follow: true } } : {}),
   };

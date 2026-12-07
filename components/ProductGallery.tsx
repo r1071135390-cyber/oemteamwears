@@ -15,11 +15,12 @@ export default function ProductGallery({
 
   return (
     <div className="min-w-0">
-      <div className="relative overflow-hidden rounded-3xl border border-clay bg-white">
+      {/* aspect-square reserves the image box before it loads (no layout shift). */}
+      <div className="relative aspect-square max-h-[620px] overflow-hidden rounded-3xl border border-clay bg-white">
         <img
           src={active}
           alt={activeAlt}
-          className="h-full max-h-[620px] w-full object-contain p-6"
+          className="absolute inset-0 h-full w-full object-contain p-6"
         />
         <span className="absolute left-5 top-5 rounded-full bg-ink px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-volt">
           Customizable

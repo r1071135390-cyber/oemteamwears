@@ -3,7 +3,12 @@ import styleCodeOverrides from "@/data/style-code-overrides.json";
 const styleCodeOverridesById = styleCodeOverrides as Record<string, string>;
 import { categoryBySlug, categoryByZh, categories } from "./site";
 import { englishName, styleCodeOf } from "./naming";
-import { sportPages, taxonomyOf, typePageBySlug } from "./taxonomy";
+import {
+  racketRedirectSlugs,
+  sportPages,
+  taxonomyOf,
+  typePageBySlug,
+} from "./taxonomy";
 import type { Category, Product, RawProduct } from "./types";
 
 const rawProducts = (rawData as unknown as { products: RawProduct[] }).products;
@@ -386,9 +391,12 @@ export function getTypeNav() {
 
 /** /sports index: taxonomy sport pages first, then legacy category pages. */
 export function getSportsIndex() {
+  // /badminton and /table-tennis 301 to /racket-sports; link there directly.
   const legacy = categories.filter(
     (c) =>
-      !sportPages.some((s) => s.slug === c.slug) && getCategoryCount(c.slug) > 0,
+      !sportPages.some((s) => s.slug === c.slug) &&
+      !racketRedirectSlugs.has(c.slug) &&
+      getCategoryCount(c.slug) > 0,
   );
   return [
     ...getSportNav().map((s) => ({
