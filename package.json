@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "build:cf": "opennextjs-cloudflare build && node scripts/static-assets.mjs",
-    "prebuild:cf": "node scripts/write-lastmod.mjs",
+    "prebuild:cf": "node scripts/write-lastmod.mjs && node scripts/write-image-sizes.mjs",
     "preview:cf": "opennextjs-cloudflare preview",
     "deploy:cf": "npm run build:cf && opennextjs-cloudflare deploy"
   },

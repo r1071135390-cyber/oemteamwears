@@ -16,6 +16,7 @@ import { typePageBySlug, sportPages } from "@/lib/taxonomy";
 import { SITE } from "@/lib/site";
 import { allFontVariableClassNames } from "@/lib/fonts";
 import productIntros from "@/data/product-intros.json";
+import imageSizes from "@/data/image-sizes.json";
 import { getProductFaqs, getProductSpecs } from "@/lib/product-specs";
 import { getProductGuide, splitGuideLinks } from "@/lib/product-guides";
 
@@ -256,6 +257,7 @@ export default async function ProductPage({ params }: PageProps) {
           <ProductGallery
             colorways={gallery}
             alts={galleryAlts}
+            sizes={imageSizes}
           />
         ) : (
           <div className="relative aspect-square max-h-[620px] overflow-hidden rounded-3xl border border-clay bg-white">

@@ -5,22 +5,32 @@ import { useState } from "react";
 export default function ProductGallery({
   colorways,
   alts,
+  sizes,
 }: {
   colorways: string[];
   /** One descriptive alt per colorway, same order as `colorways`. */
   alts: string[];
+  /** Image path to pixel [width, height]; see scripts/write-image-sizes.mjs. */
+  sizes: Record<string, number[]>;
 }) {
   const [active, setActive] = useState(colorways[0] ?? "");
   const activeAlt = alts[colorways.indexOf(active)] ?? alts[0] ?? "";
+  // The box takes the image's own proportions, so the picture fills it without
+  // letterboxing and the space is reserved before the image loads. Very tall
+  // or very wide shots are kept inside [0.75, 1.4] so the box stays a usable size.
+  const [width = 1, height = 1] = sizes[active] ?? [1, 1];
+  const ratio = Math.min(1.4, Math.max(0.75, width / height));
 
   return (
     <div className="min-w-0">
-      {/* aspect-square reserves the image box before it loads (no layout shift). */}
-      <div className="relative aspect-square max-h-[620px] overflow-hidden rounded-3xl border border-clay bg-white">
+      <div
+        className="relative mx-auto aspect-auto overflow-hidden rounded-3xl border border-clay bg-white"
+        style={{ width: `min(100%, ${Math.round(620 * ratio)}px)`, aspectRatio: ratio }}
+      >
         <img
           src={active}
           alt={activeAlt}
-          className="absolute inset-0 h-full w-full object-contain p-6"
+          className="h-full w-full object-contain p-6"
         />
         <span className="absolute left-5 top-5 rounded-full bg-ink px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-volt">
           Customizable
@@ -32,7 +42,7 @@ export default function ProductGallery({
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
             Colors / styles — {colorways.length} options
           </p>
-          <div className="mt-2 flex min-w-0 gap-3 overflow-x-auto pb-1">
+          <div className="mt-2 flex flex-wrap gap-3">
             {colorways.map((src) => (
               <button
                 key={src}

@@ -11,6 +11,13 @@
     @apply bg-bone text-ink antialiased;
   }
 
+  /* Keep content clear of the floating contact buttons on the right. */
+  @media (min-width: 1024px) {
+    body {
+      padding-right: 4.5rem;
+    }
+  }
+
   ::selection {
     @apply bg-volt text-ink;
   }
