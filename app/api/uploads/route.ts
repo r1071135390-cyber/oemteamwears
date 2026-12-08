@@ -14,6 +14,54 @@ const ALLOWED = /\.(csv|xlsx?|pdf|png|jpe?g|webp)$/i;
 
 let bucketReady: Promise<boolean> | null = null;
 
+/**
+ * Best-effort limit on stored files: at most 30 uploads per IP address per
+ * 10 minutes. The form accepts 10 files, so real visitors stay far below it.
+ * The counter lives in the running Worker instance only, so it resets when
+ * Cloudflare starts a new instance; strict limiting needs a WAF rate-limit
+ * rule in the Cloudflare dashboard.
+ */
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_UPLOADS_PER_WINDOW = 30;
+const MAX_TRACKED_IPS = 10_000;
+const uploadCounts = new Map<string, { count: number; resetAt: number }>();
+
+function overLimit(ip: string): boolean {
+  const now = Date.now();
+  let entry = uploadCounts.get(ip);
+  if (!entry || entry.resetAt <= now) {
+    entry = { count: 0, resetAt: now + WINDOW_MS };
+    uploadCounts.set(ip, entry);
+  }
+  entry.count += 1;
+  if (uploadCounts.size > MAX_TRACKED_IPS) {
+    for (const [key, value] of uploadCounts) {
+      if (value.resetAt <= now) uploadCounts.delete(key);
+    }
+    // A flood from many addresses must not grow the table without bound.
+    if (uploadCounts.size > MAX_TRACKED_IPS) uploadCounts.clear();
+  }
+  return entry.count > MAX_UPLOADS_PER_WINDOW;
+}
+
+/**
+ * Browsers always send an Origin or Referer header with a same-origin POST;
+ * scripts that call this endpoint directly usually send neither.
+ */
+function comesFromSite(request: Request): boolean {
+  const host = request.headers.get("host");
+  if (!host) return false;
+  for (const value of [request.headers.get("origin"), request.headers.get("referer")]) {
+    if (!value) continue;
+    try {
+      if (new URL(value).host === host) return true;
+    } catch {
+      // Not a valid URL: ignore this header.
+    }
+  }
+  return false;
+}
+
 function authHeaders(extra?: Record<string, string>): HeadersInit {
   return {
     apikey: SUPABASE_KEY as string,
@@ -47,6 +95,21 @@ function ensureBucket(): Promise<boolean> {
 }
 
 export async function POST(request: Request) {
+  // Checked before the request body is read, so rejected requests cost little.
+  if (!comesFromSite(request)) {
+    return NextResponse.json(
+      { error: "Upload rejected. Reload the page and try again." },
+      { status: 403 },
+    );
+  }
+  const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+  if (overLimit(ip)) {
+    return NextResponse.json(
+      { error: "Too many uploads. Please wait a few minutes and try again." },
+      { status: 429 },
+    );
+  }
+
   if (!SUPABASE_URL || !SUPABASE_KEY) {
     return NextResponse.json(
       { error: "Uploads are not configured." },
