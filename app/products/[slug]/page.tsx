@@ -224,6 +224,11 @@ export default async function ProductPage({ params }: PageProps) {
     })),
   };
 
+  // Same box rule as ProductGallery for products that have one photo only.
+  const sizeOf: Record<string, number[]> = imageSizes;
+  const [singleWidth = 1, singleHeight = 1] = sizeOf[product.image] ?? [1, 1];
+  const singleRatio = Math.min(1.4, Math.max(0.75, singleWidth / singleHeight));
+
   // The next/font variable classes mount the --font-* CSS variables
   // used by the player names & numbers preview.
   return (
@@ -260,11 +265,17 @@ export default async function ProductPage({ params }: PageProps) {
             sizes={imageSizes}
           />
         ) : (
-          <div className="relative aspect-square max-h-[620px] overflow-hidden rounded-3xl border border-clay bg-white">
+          <div
+            className="relative mx-auto overflow-hidden rounded-3xl border border-clay bg-white"
+            style={{
+              width: `min(100%, ${Math.round(620 * singleRatio)}px)`,
+              aspectRatio: singleRatio,
+            }}
+          >
             <img
               src={product.image}
               alt={`${product.nameEn} – main product photo`}
-              className="absolute inset-0 h-full w-full object-contain p-6"
+              className="h-full w-full object-contain p-6"
             />
             <span className="absolute left-5 top-5 rounded-full bg-ink px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-volt">
               Customizable
