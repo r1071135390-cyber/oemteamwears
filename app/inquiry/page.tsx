@@ -4,8 +4,11 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useInquiry } from "@/components/InquiryProvider";
 import { itemQty, type InquiryContact, type InquiryUpload } from "@/lib/inquiry";
+import { SITE } from "@/lib/site";
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+/** Shown when the inquiry cannot be submitted, so the lead has another way to reach sales. */
+const fallbackMessage = `Your inquiry could not be sent. Please try again, or email us at ${SITE.email}.`;
 const UPLOAD_ACCEPT = ".csv,.xlsx,.xls,.pdf,.png,.jpg,.jpeg,.webp";
 
 function formatBytes(size: number): string {
@@ -36,6 +39,8 @@ export default function InquiryPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [submittedRef, setSubmittedRef] = useState("");
+  // Spam trap: stays empty for real visitors, gets filled by simple bots.
+  const [website, setWebsite] = useState("");
 
   const valid = useMemo(
     () =>
@@ -103,6 +108,7 @@ export default function InquiryPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          website,
           contact: {
             name: contact.name.trim(),
             email: contact.email.trim(),
@@ -122,15 +128,19 @@ export default function InquiryPage() {
           })),
         }),
       });
-      const data = (await res.json()) as { ref?: string; error?: string };
+      // Error pages (e.g. from the CDN) are not JSON, so never let parsing hide the failure.
+      const data = (await res.json().catch(() => ({}))) as {
+        ref?: string;
+        error?: string;
+      };
       if (!res.ok || !data.ref) {
-        setError(data.error ?? "Something went wrong. Please try again.");
+        setError(data.error ?? fallbackMessage);
         return;
       }
       setSubmittedRef(data.ref);
       clear();
     } catch {
-      setError("Network error. Please try again.");
+      setError(fallbackMessage);
     } finally {
       setSubmitting(false);
     }
@@ -303,6 +313,19 @@ export default function InquiryPage() {
               <h2 className="text-lg font-black uppercase tracking-tight">
                 Contact details
               </h2>
+              {/* Hidden spam trap: real visitors never see or fill this field. */}
+              <div
+                className="absolute -left-[9999px] h-px w-px overflow-hidden"
+                aria-hidden="true"
+              >
+                <input
+                  name="companyWebsite"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
               <div className="mt-5 space-y-4">
                 <div>
                   <label className="label" htmlFor="name">
@@ -532,8 +555,18 @@ export default function InquiryPage() {
               </div>
 
               {error ? (
-                <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+                <p
+                  role="alert"
+                  className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"
+                >
                   {error}
+                </p>
+              ) : null}
+              {!valid ? (
+                <p className="mt-4 text-xs text-muted">
+                  {totalQty > 0
+                    ? "Enter your name, a valid email address and country to submit."
+                    : "Set a quantity of at least one piece to submit."}
                 </p>
               ) : null}
 

@@ -11,11 +11,14 @@ import {
 } from "@/lib/inquiry";
 import { createInquiry } from "@/lib/store";
 import { sendInquiryNotification } from "@/lib/email";
+import { SITE } from "@/lib/site";
 
 type Payload = {
   contact?: Partial<InquiryContact>;
   items?: InquiryItem[];
   uploads?: InquiryUpload[];
+  /** Hidden spam trap on the inquiry page; filled only by bots. */
+  website?: string;
 };
 
 export async function POST(request: Request) {
@@ -26,13 +29,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
 
+  // The trap is invisible, so a visitor can never clear it themselves: give
+  // them the sales email instead of a bare "try again" that would fail again.
+  if (typeof body.website === "string" && body.website.trim()) {
+    return NextResponse.json(
+      {
+        error: `We could not accept this submission. Please email us at ${SITE.email}.`,
+      },
+      { status: 400 },
+    );
+  }
+
   const contact = body.contact;
   if (
     !contact ||
-    !contact.name?.trim() ||
-    !contact.email?.trim() ||
+    typeof contact.name !== "string" ||
+    !contact.name.trim() ||
+    typeof contact.email !== "string" ||
     !/.+@.+\..+/.test(contact.email) ||
-    !contact.country?.trim()
+    typeof contact.country !== "string" ||
+    !contact.country.trim()
   ) {
     return NextResponse.json(
       { error: "Name, a valid email and country are required." },
@@ -121,7 +137,9 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[inquiries] create failed", error);
     return NextResponse.json(
-      { error: "Could not save your inquiry. Please try again." },
+      {
+        error: `Could not save your inquiry. Please try again, or email us at ${SITE.email}.`,
+      },
       { status: 500 },
     );
   }

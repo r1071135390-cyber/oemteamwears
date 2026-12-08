@@ -9,7 +9,7 @@ export default function Header() {
   const typeLinks = getTypeNav().filter((type) => type.count > 0);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-clay/80 bg-bone/90 backdrop-blur">
+    <header className="sticky top-0 z-[60] border-b border-clay/80 bg-bone/90 backdrop-blur">
       <div className="container-page flex h-16 items-center justify-between gap-6">
         <Link href="/" className="flex items-center gap-2">
           <img
@@ -155,7 +155,7 @@ export default function Header() {
             <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full border border-ink/15 [&::-webkit-details-marker]:hidden">
               <span className="text-sm font-bold">≡</span>
             </summary>
-            <div className="absolute right-0 top-full z-50 mt-3 w-72 rounded-2xl border border-clay bg-white p-4 shadow-[0_24px_60px_-30px_rgba(12,15,13,0.45)]">
+            <div className="absolute right-0 top-full z-50 mt-3 max-h-[calc(100dvh-5.5rem)] w-72 overflow-y-auto overscroll-contain rounded-2xl border border-clay bg-white p-4 shadow-[0_24px_60px_-30px_rgba(12,15,13,0.45)]">
               <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
                 Shop by sport
               </p>

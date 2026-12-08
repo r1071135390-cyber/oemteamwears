@@ -61,7 +61,7 @@ function itemRow(item: InquiryItem): string {
   return `
     <tr>
       <td style="padding:8px 10px;border-bottom:1px solid #eee;">
-        <a href="https://www.oemteamwears.com/products/${escapeHtml(item.categorySlug)}/${escapeHtml(item.slug)}"
+        <a href="https://www.oemteamwears.com/products/${escapeHtml(item.slug)}"
            style="color:#111;text-decoration:none;font-weight:600;">${escapeHtml(item.nameEn)}</a>
         <span style="color:#888;">&nbsp;(#${escapeHtml(String(item.id))})</span>${colors}${note}${personalizationLine(item)}${rosterLine(item)}
       </td>

@@ -228,6 +228,13 @@ export default async function ProductPage({ params }: PageProps) {
   const sizeOf: Record<string, number[]> = imageSizes;
   const [singleWidth = 1, singleHeight = 1] = sizeOf[product.image] ?? [1, 1];
   const singleRatio = Math.min(1.4, Math.max(0.75, singleWidth / singleHeight));
+  // Only this product's entries go to the client: the full table has ~18k rows
+  // and would be inlined into every product page (1.4 MB of HTML).
+  const gallerySizes: Record<string, number[]> = Object.fromEntries(
+    gallery
+      .filter((src) => sizeOf[src])
+      .map((src) => [src, sizeOf[src]]),
+  );
 
   // The next/font variable classes mount the --font-* CSS variables
   // used by the player names & numbers preview.
@@ -262,7 +269,7 @@ export default async function ProductPage({ params }: PageProps) {
           <ProductGallery
             colorways={gallery}
             alts={galleryAlts}
-            sizes={imageSizes}
+            sizes={gallerySizes}
           />
         ) : (
           <div
