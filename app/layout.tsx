@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { InquiryProvider } from "@/components/InquiryProvider";
 import FloatingContact from "@/components/FloatingContact";
+import Analytics from "@/components/Analytics";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -77,6 +78,7 @@ export default function RootLayout({
             __html: JSON.stringify([organizationJsonLd, websiteJsonLd]),
           }}
         />
+        <Analytics />
         <InquiryProvider>
           <Header />
           <main>{children}</main>
